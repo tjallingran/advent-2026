@@ -210,7 +210,7 @@ step_input() {
 
 run_loop() {
   echo
-  echo "Ready! Write your solution in $src, then:"
+  echo "Ready! What would you like to do?"
   echo "  [Enter]  run your solution (again)"
   echo "  [v]      view the puzzle in your web browser"
   echo "  [p]      paste your puzzle input from the clipboard"
