@@ -187,12 +187,12 @@ step_input() {
   echo
   echo "Every player gets their own puzzle input. How do you want to get yours?"
   if [[ -n "$has_session" ]]; then
-    echo "  Enter  download it (uses your session cookie)"
-    echo "  p      paste it from the website yourself"
+    echo "  [Enter]  download it (uses your session cookie)"
+    echo "  [p]      paste it from the website yourself"
   else
-    echo "  Enter  paste it from the website yourself"
+    echo "  [Enter]  paste it from the website yourself"
   fi
-  echo "  s      skip for now"
+  echo "  [s]      skip for now"
   [[ -n "$has_session" ]] || echo "  (Tip: put your adventofcode.com session cookie in .aoc-session to enable downloading.)"
 
   local a
@@ -211,11 +211,11 @@ step_input() {
 run_loop() {
   echo
   echo "Ready! Write your solution in $src, then:"
-  echo "  Enter  run day $day (again)"
-  echo "  v      view the puzzle (part 2 appears there once you've solved part 1)"
-  echo "  p      paste your puzzle input from the clipboard"
-  [[ -n "$(find_intellij)" ]] && echo "  i      open day $day in IntelliJ"
-  echo "  q      quit"
+  echo "  [Enter]  run day $day (again)"
+  echo "  [v]      view the puzzle (part 2 appears there once you've solved part 1)"
+  echo "  [p]      paste your puzzle input from the clipboard"
+  [[ -n "$(find_intellij)" ]] && echo "  [i]      open day $day in IntelliJ"
+  echo "  [q]      quit"
   local a
   while read -rp "> " a; do
     case "$a" in
