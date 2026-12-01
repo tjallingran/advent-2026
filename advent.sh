@@ -212,7 +212,7 @@ run_loop() {
   echo
   echo "Ready! Write your solution in $src, then:"
   echo "  [Enter]  run day $day (again)"
-  echo "  [v]      view the puzzle"
+  echo "  [v]      view the puzzle in your web browser"
   echo "  [p]      paste your puzzle input from the clipboard"
   [[ -n "$(find_intellij)" ]] && echo "  [i]      open day $day in IntelliJ"
   echo "  [q]      quit"
