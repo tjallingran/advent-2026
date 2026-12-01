@@ -4,8 +4,6 @@ import util.*
 
 private const val DAY = 1
 
-//private val EXAMPLE = listOf(1,2,2,3,3,4,4,5).map { it.toString() }
-
 fun part1(input: List<String>) =
     input
         .groupBy { it }
@@ -29,12 +27,9 @@ fun part2(input: List<String>)=
         .reduce { acc, i -> if(acc == 0) i else acc * i  }
 
 fun main() {
-//    val example = example(EXAMPLE)
     val input = readInput(DAY)
 
-//    verify("Part 1 example", part1(example), expected = null)
     solve("Part 1") { part1(input) }
 
-//    verify("Part 2 example", part2(example), expected = null)
     solve("Part 2") { part2(input) }
 }
