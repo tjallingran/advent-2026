@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Advent of Code 2026 helper.
+#   ./aoc new <day>     scaffold src/main/kotlin/dayNN/DayNN.kt and fetch the input
+#   ./aoc input <day>   (re)download inputs/dayNN.txt
+#   ./aoc run <day>     run that day's main()
+#
+# Fetching inputs needs your session cookie: put it in .aoc-session (gitignored) or $AOC_SESSION.
+# (Browser dev tools → adventofcode.com → Cookies → "session".)
+set -euo pipefail
+cd "$(dirname "$0")"
+
+YEAR=2026
+cmd=${1:-}; day=${2:-}
+[[ -n "$cmd" && "$day" =~ ^[0-9]+$ ]] || { sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
+day=$((10#$day)); dd=$(printf '%02d' "$day")
+
+fetch_input() {
+  local out="inputs/day$dd.txt" session="${AOC_SESSION:-}"
+  [[ -z "$session" && -f .aoc-session ]] && session=$(tr -d '[:space:]' < .aoc-session)
+  if [[ -z "$session" ]]; then
+    echo "No session cookie (.aoc-session or \$AOC_SESSION) — paste your input into $out manually."
+    return 0
+  fi
+  local tmp; tmp=$(mktemp)
+  local status; status=$(curl -sS -o "$tmp" -w '%{http_code}' \
+    -A "${AOC_USER_AGENT:-personal advent-of-code input fetcher (curl)}" \
+    -b "session=$session" "https://adventofcode.com/$YEAR/day/$day/input")
+  if [[ "$status" == 200 ]]; then
+    mv "$tmp" "$out"; echo "Saved $out ($(wc -l < "$out" | tr -d ' ') lines)"
+  else
+    echo "Could not fetch input (HTTP $status): $(head -c 200 "$tmp")"; rm -f "$tmp"; return 1
+  fi
+}
+
+case "$cmd" in
+  new)
+    src="src/main/kotlin/day$dd/Day$dd.kt"
+    if [[ -e "$src" ]]; then echo "$src already exists"; else
+      mkdir -p "$(dirname "$src")"
+      sed -e "s/dayXX/day$dd/" -e "s/DAY = N/DAY = $day/" template/DayXX.kt > "$src"
+      echo "Created $src"
+    fi
+    [[ -s "inputs/day$dd.txt" ]] && echo "inputs/day$dd.txt already present" || fetch_input
+    ;;
+  input) fetch_input ;;
+  run)   exec ./gradlew -q run -Pday="$day" ;;
+  *)     echo "Unknown command: $cmd"; exit 1 ;;
+esac

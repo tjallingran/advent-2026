@@ -1,0 +1,12 @@
+# Advent of Code asks people not to publish their puzzle inputs
+inputs/*
+!inputs/.gitkeep
+.aoc-session
+
+.gradle/
+build/
+.kotlin/
+.idea/
+*.iml
+out/
+.DS_Store
