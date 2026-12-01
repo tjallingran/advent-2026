@@ -9,7 +9,9 @@ import kotlin.time.measureTimedValue
 fun readInput(day: Int): List<String> {
     val path = Path("inputs/day%02d.txt".format(day))
     check(path.exists()) { "Missing $path — run `./aoc input $day` or paste your input there." }
-    return path.readText().trimEnd('\n').lines()
+    val text = path.readText().trimEnd('\n')
+    check(text.isNotBlank()) { "$path is empty — paste your puzzle input into it." }
+    return text.lines()
 }
 
 /** Turns a pasted example (in a raw string) into lines. */
