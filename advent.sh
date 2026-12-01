@@ -232,7 +232,7 @@ step_input() {
 run_loop() {
   echo
   echo "${BOLD}Ready! What would you like to do?${RESET}"
-  option Enter "run your solution (again)"
+  option Enter "run your solution"
   option v     "view the puzzle in your web browser"
   option p     "paste your puzzle input from the clipboard"
   [[ -n "$(find_intellij)" ]] && option i "open your solution in IntelliJ"
