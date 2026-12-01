@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Advent of Code 2026 helper.
-#   ./aoc.sh new [day]     scaffold src/main/kotlin/dayNN/DayNN.kt, fetch the input, open the puzzle
-#   ./aoc.sh paste [day]   save the clipboard as inputs/dayNN.txt
-#   ./aoc.sh input [day]   (re)download inputs/dayNN.txt
-#   ./aoc.sh run [day]     run that day's main()
+#   ./advent.sh new [day]     scaffold src/main/kotlin/dayNN/DayNN.kt, fetch the input, open the puzzle
+#   ./advent.sh paste [day]   save the clipboard as inputs/dayNN.txt
+#   ./advent.sh input [day]   (re)download inputs/dayNN.txt
+#   ./advent.sh run [day]     run that day's main()
 #   [day] defaults to today's puzzle (they unlock at midnight US Eastern).
 #
 # Fetching inputs needs your session cookie: put it in .aoc-session (gitignored) or $AOC_SESSION.
@@ -62,7 +62,7 @@ case "$cmd" in
     ;;
   input) fetch_input ;;
   run)
-    [[ -e "src/main/kotlin/day$dd/Day$dd.kt" ]] || { echo "Day $day doesn't exist yet — run ./aoc.sh new $day"; exit 1; }
+    [[ -e "src/main/kotlin/day$dd/Day$dd.kt" ]] || { echo "Day $day doesn't exist yet — run ./advent.sh new $day"; exit 1; }
     exec ./gradlew -q run -Pday="$day" ;;
   *)     echo "Unknown command: $cmd"; exit 1 ;;
 esac
