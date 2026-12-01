@@ -206,7 +206,7 @@ step_input() {
 
   local has_session=""; [[ -n "$(session)" ]] && has_session=1
   echo
-  echo "${BOLD}Every player gets their own puzzle input. How do you want to get yours?${RESET}"
+  echo "${BOLD}How do you want to get your puzzle input?${RESET}"
   if [[ -n "$has_session" ]]; then
     option Enter "download it (uses your session cookie)"
     option p     "paste it from the website yourself"
