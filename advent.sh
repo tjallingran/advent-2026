@@ -14,6 +14,23 @@ cd "$(dirname "$0")"
 
 YEAR=2026
 
+# Colours: plain ANSI codes, which macOS/Linux terminals, Windows Terminal and Git Bash all understand.
+# Switched off when the output isn't a terminal, when NO_COLOR is set (no-color.org) or TERM=dumb.
+if [[ -t 1 && -z "${NO_COLOR:-}" && "${TERM:-}" != dumb ]]; then
+  BOLD=$'\e[1m' DIM=$'\e[2m' RED=$'\e[31m' GREEN=$'\e[32m' YELLOW=$'\e[33m' CYAN=$'\e[36m' RESET=$'\e[0m'
+else
+  BOLD="" DIM="" RED="" GREEN="" YELLOW="" CYAN="" RESET=""
+fi
+ok()     { echo "${GREEN}✓${RESET} $*"; }
+fail()   { echo "${RED}✗${RESET} $*"; }
+hint()   { echo "${DIM}$*${RESET}"; }
+option() { printf '  %s%-7s%s  %s\n' "$CYAN$BOLD" "[$1]" "$RESET" "$2"; }
+# ask VAR "Question" "[choices]" — read an answer, showing the question in bold. Exits on Ctrl-D.
+ask() {
+  local prompt="${BOLD}$2${RESET}"; [[ -n "${3:-}" ]] && prompt+=" ${DIM}$3${RESET}"
+  read -rp "$prompt " "$1" || { echo; exit 0; }
+}
+
 usage() { sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
 
 # Today's puzzle number during December (US Eastern time), empty otherwise.
@@ -42,13 +59,13 @@ session() {
 create_file() {
   mkdir -p "$(dirname "$src")"
   sed -e "s/dayXX/day$dd/" -e "s/DAY = N/DAY = $day/" template/DayXX.kt > "$src"
-  echo "✓ Created $src"
+  ok "Created $src"
 }
 
 open_url() {
   if [[ "$(uname)" == Darwin ]]; then open "$1"
   elif command -v xdg-open >/dev/null; then xdg-open "$1" >/dev/null 2>&1
-  else echo "Open $1 in your browser."
+  else hint "Open $1 in your browser."
   fi
 }
 
@@ -78,11 +95,11 @@ find_intellij() {
 # Opens the project in IntelliJ, plus any files given.
 open_intellij() {
   local ij; ij=$(find_intellij)
-  [[ -n "$ij" ]] || { echo "✗ Couldn't find IntelliJ IDEA."; return 1; }
+  [[ -n "$ij" ]] || { fail "Couldn't find IntelliJ IDEA."; return 1; }
   if [[ "$ij" == *.app ]]; then open -na "$ij" --args "$PWD" "$@"
   else nohup "$ij" "$PWD" "$@" >/dev/null 2>&1 &
   fi
-  echo "✓ Opening in IntelliJ"
+  ok "Opening in IntelliJ"
 }
 
 do_fetch() {
@@ -103,24 +120,28 @@ do_fetch() {
     -A "${AOC_USER_AGENT:-personal advent-of-code input fetcher (curl)}" \
     -b "session=$s" "$url/input")
   if [[ "$status" == 200 ]]; then
-    mv "$tmp" "$input"; echo "✓ Saved $input ($(lines "$input") lines)"
+    mv "$tmp" "$input"; ok "Saved $input ($(lines "$input") lines)"
   else
-    echo "✗ Could not download the input (HTTP $status): $(head -c 200 "$tmp")"; rm -f "$tmp"; return 1
+    fail "Could not download the input (HTTP $status): $(head -c 200 "$tmp")"; rm -f "$tmp"; return 1
   fi
 }
 
 do_paste() {
   local text
-  text=$(clipboard) || { echo "✗ No clipboard tool found (pbpaste, wl-paste, xclip or xsel) — paste your input into $input yourself."; return 1; }
-  if [[ -z "$text" ]]; then echo "✗ Your clipboard is empty — copy the input page first."; return 1; fi
+  text=$(clipboard) || { fail "No clipboard tool found (pbpaste, wl-paste, xclip or xsel) — paste your input into $input yourself."; return 1; }
+  if [[ -z "$text" ]]; then fail "Your clipboard is empty — copy the input page first."; return 1; fi
   printf '%s\n' "$text" > "$input"
-  echo "✓ Saved your clipboard to $input ($(lines "$input") lines)"
+  ok "Saved your clipboard to $input ($(lines "$input") lines)"
 }
 
 do_run() {
-  [[ -e "$src" ]] || { echo "✗ Day $day doesn't exist yet — run ./advent.sh create $day first."; return 1; }
+  [[ -e "$src" ]] || { fail "Day $day doesn't exist yet — run ./advent.sh create $day first."; return 1; }
   # Show the program's output (and compile errors / exceptions), but not Gradle's FAILURE boilerplate.
-  ./gradlew -q --console=plain run -Pday="$day" 2>&1 | sed -u '/^FAILURE: Build failed/,$d'
+  # Answers are highlighted, errors shown in red.
+  ./gradlew -q --console=plain run -Pday="$day" 2>&1 | sed -u -E \
+    -e '/^FAILURE: Build failed/,$d' \
+    -e "s/^⭐.*/${BOLD}${YELLOW}&${RESET}/" \
+    -e "s/^(e: |Exception in thread ).*/${RED}&${RESET}/"
 }
 
 do_create() {
@@ -133,14 +154,14 @@ do_create() {
 
 # confirm "Question?" — Enter means yes.
 confirm() {
-  local a; read -rp "$1 [Y/n] " a || { echo; exit 0; }
+  local a; ask a "$1" "[Y/n]"
   [[ -z "$a" || "$a" =~ ^[Yy] ]]
 }
 
 ask_day() {
   local a=""
   until [[ "$a" =~ ^[0-9]+$ ]] && (( 10#$a >= 1 && 10#$a <= 25 )); do
-    read -rp "Which day do you want to work on? (1-25) " a || { echo; exit 0; }
+    ask a "Which day do you want to work on?" "(1-25)"
   done
   set_day "$a"
 }
@@ -149,24 +170,24 @@ choose_day() {
   local t a; t=$(today)
   [[ -n "$t" ]] || { ask_day; return; }
   while true; do
-    read -rp "Work on today's puzzle (day $t)? [Y/n, or type another day's number] " a || { echo; exit 0; }
+    ask a "Work on today's puzzle (day $t)?" "[Y/n, or type another day's number]"
     case "$a" in
       "" | [Yy]*) set_day "$t"; return ;;
       [Nn]*)      ask_day; return ;;
       *) if [[ "$a" =~ ^[0-9]+$ ]] && (( 10#$a >= 1 && 10#$a <= 25 )); then set_day "$a"; return; fi
-         echo "Type y, n, or a day number from 1 to 25." ;;
+         hint "Type y, n, or a day number from 1 to 25." ;;
     esac
   done
 }
 
 step_solution_file() {
-  if [[ -e "$src" ]]; then echo "✓ Solution file: $src"; return; fi
+  if [[ -e "$src" ]]; then ok "Solution file: $src"; return; fi
   if confirm "Create your solution file $src?"; then
     create_file
     if [[ -n "$(find_intellij)" ]] && confirm "Open it in IntelliJ?"; then open_intellij "$PWD/$src"; fi
     if confirm "View the puzzle in your browser?"; then open_url "$url"; fi
   else
-    echo "OK — come back when you want to start day $day."; exit 0
+    hint "OK — come back when you want to start day $day."; exit 0
   fi
 }
 
@@ -174,67 +195,67 @@ paste_input() {
   if confirm "Open your input page ($url/input) in the browser?"; then open_url "$url/input"; fi
   local a
   while true; do
-    read -rp "Select all on that page and copy it, then press Enter to save it — or type s to skip: " a || { echo; exit 0; }
-    [[ "$a" == [Ss]* ]] && { echo "Skipped — press p later to paste it."; return; }
+    ask a "Select all on that page and copy it, then press Enter to save it" "(or s to skip)"
+    [[ "$a" == [Ss]* ]] && { hint "Skipped — press p later to paste it."; return; }
     do_paste && return || true
   done
 }
 
 step_input() {
-  if [[ -s "$input" ]]; then echo "✓ Puzzle input: $input ($(lines "$input") lines)"; return; fi
+  if [[ -s "$input" ]]; then ok "Puzzle input: $input ($(lines "$input") lines)"; return; fi
 
   local has_session=""; [[ -n "$(session)" ]] && has_session=1
   echo
-  echo "Every player gets their own puzzle input. How do you want to get yours?"
+  echo "${BOLD}Every player gets their own puzzle input. How do you want to get yours?${RESET}"
   if [[ -n "$has_session" ]]; then
-    echo "  [Enter]  download it (uses your session cookie)"
-    echo "  [p]      paste it from the website yourself"
+    option Enter "download it (uses your session cookie)"
+    option p     "paste it from the website yourself"
   else
-    echo "  [Enter]  paste it from the website yourself"
+    option Enter "paste it from the website yourself"
   fi
-  echo "  [s]      skip for now"
-  [[ -n "$has_session" ]] || echo "  (Tip: put your adventofcode.com session cookie in .aoc-session to enable downloading.)"
+  option s "skip for now"
+  [[ -n "$has_session" ]] || hint "  Tip: put your adventofcode.com session cookie in .aoc-session to enable downloading."
 
   local a
   while true; do
-    read -rp "> " a || { echo; exit 0; }
+    ask a ">" ""
     case "$a" in
-      "")    if [[ -n "$has_session" ]]; then do_fetch && return; echo "Let's paste it instead."; fi
+      "")    if [[ -n "$has_session" ]]; then do_fetch && return; hint "Let's paste it instead."; fi
              paste_input; return ;;
       [Pp]*) paste_input; return ;;
-      [Ss]*) echo "Skipped — press p later to paste it."; return ;;
-      *)     echo "Press Enter, p or s." ;;
+      [Ss]*) hint "Skipped — press p later to paste it."; return ;;
+      *)     hint "Press Enter, p or s." ;;
     esac
   done
 }
 
 run_loop() {
   echo
-  echo "Ready! What would you like to do?"
-  echo "  [Enter]  run your solution (again)"
-  echo "  [v]      view the puzzle in your web browser"
-  echo "  [p]      paste your puzzle input from the clipboard"
-  [[ -n "$(find_intellij)" ]] && echo "  [i]      open your solution in IntelliJ"
-  echo "  [q]      quit"
+  echo "${BOLD}Ready! What would you like to do?${RESET}"
+  option Enter "run your solution (again)"
+  option v     "view the puzzle in your web browser"
+  option p     "paste your puzzle input from the clipboard"
+  [[ -n "$(find_intellij)" ]] && option i "open your solution in IntelliJ"
+  option q     "quit"
   local a
-  while read -rp "> " a; do
+  while true; do
+    ask a ">" ""
     case "$a" in
       "")    do_run || true ;;
       [Vv]*) open_url "$url" ;;
       [Pp]*) do_paste || true ;;
       [Ii]*) open_intellij "$PWD/$src" || true ;;
       [Qq]*) exit 0 ;;
-      *)     echo "Press Enter to run, or one of the letters above." ;;
+      *)     hint "Press Enter to run, or one of the letters above." ;;
     esac
   done
-  echo
 }
 
 guided() {
-  echo "🎄 Advent of Code $YEAR"
+  echo "🎄 ${BOLD}${GREEN}Advent of Code ${RED}$YEAR${RESET}"
   choose_day
   echo
-  echo "── Day $day ──"
+  echo "${YELLOW}${BOLD}── Day $day ──${RESET}"
   step_solution_file
   step_input
   run_loop
