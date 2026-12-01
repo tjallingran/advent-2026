@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Advent of Code 2026 helper.
-#   ./aoc new <day>     scaffold src/main/kotlin/dayNN/DayNN.kt and fetch the input
-#   ./aoc input <day>   (re)download inputs/dayNN.txt
-#   ./aoc run <day>     run that day's main()
+#   ./aoc new [day]     scaffold src/main/kotlin/dayNN/DayNN.kt, fetch the input, open the puzzle
+#   ./aoc paste [day]   save the clipboard as inputs/dayNN.txt
+#   ./aoc input [day]   (re)download inputs/dayNN.txt
+#   ./aoc run [day]     run that day's main()
+#   [day] defaults to today's puzzle (they unlock at midnight US Eastern).
 #
 # Fetching inputs needs your session cookie: put it in .aoc-session (gitignored) or $AOC_SESSION.
 # (Browser dev tools → adventofcode.com → Cookies → "session".)
@@ -10,8 +12,12 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 YEAR=2026
+usage() { sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
 cmd=${1:-}; day=${2:-}
-[[ -n "$cmd" && "$day" =~ ^[0-9]+$ ]] || { sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
+if [[ -z "$day" && "$(TZ=America/New_York date +%Y%m)" == "${YEAR}12" ]]; then
+  day=$(TZ=America/New_York date +%d)
+fi
+[[ -n "$cmd" && "$day" =~ ^[0-9]+$ ]] || usage
 day=$((10#$day)); dd=$(printf '%02d' "$day")
 
 fetch_input() {
@@ -48,8 +54,15 @@ case "$cmd" in
       echo "Created $src"
     fi
     [[ -s "inputs/day$dd.txt" ]] && echo "inputs/day$dd.txt already present" || fetch_input
+    open "https://adventofcode.com/$YEAR/day/$day" 2>/dev/null || true
+    ;;
+  paste)
+    pbpaste > "inputs/day$dd.txt"
+    echo "Saved clipboard to inputs/day$dd.txt ($(wc -l < "inputs/day$dd.txt" | tr -d ' ') lines)"
     ;;
   input) fetch_input ;;
-  run)   exec ./gradlew -q run -Pday="$day" ;;
+  run)
+    [[ -e "src/main/kotlin/day$dd/Day$dd.kt" ]] || { echo "Day $day doesn't exist yet — run ./aoc new $day"; exit 1; }
+    exec ./gradlew -q run -Pday="$day" ;;
   *)     echo "Unknown command: $cmd"; exit 1 ;;
 esac
