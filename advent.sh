@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Advent of Code 2026 helper.
 #   ./advent.sh                guided: pick a day, set it up step by step, then run it as often as you like
-#   ./advent.sh create [day]   scaffold src/main/kotlin/dayNN/DayNN.kt, fetch the input, open the puzzle
+#   ./advent.sh create [day]   scaffold src/main/kotlin/dayNN/DayNN.kt, fetch the input, view the puzzle
 #   ./advent.sh fetch [day]    (re)download inputs/dayNN.txt
 #   ./advent.sh paste [day]    save the clipboard as inputs/dayNN.txt
 #   ./advent.sh run [day]      run that day's main()
@@ -164,7 +164,7 @@ step_solution_file() {
   if confirm "Create your solution file $src?"; then
     create_file
     if [[ -n "$(find_intellij)" ]] && confirm "Open it in IntelliJ?"; then open_intellij "$PWD/$src"; fi
-    if confirm "Open the puzzle description in your browser?"; then open_url "$url"; fi
+    if confirm "View the puzzle in your browser?"; then open_url "$url"; fi
   else
     echo "OK — come back when you want to start day $day."; exit 0
   fi
@@ -212,7 +212,7 @@ run_loop() {
   echo
   echo "Ready! Write your solution in $src, then:"
   echo "  Enter  run day $day (again)"
-  echo "  o      open the puzzle (part 2 appears there once you've solved part 1)"
+  echo "  v      view the puzzle (part 2 appears there once you've solved part 1)"
   echo "  p      paste your puzzle input from the clipboard"
   [[ -n "$(find_intellij)" ]] && echo "  i      open day $day in IntelliJ"
   echo "  q      quit"
@@ -220,7 +220,7 @@ run_loop() {
   while read -rp "> " a; do
     case "$a" in
       "")    do_run || true ;;
-      [Oo]*) open_url "$url" ;;
+      [Vv]*) open_url "$url" ;;
       [Pp]*) do_paste || true ;;
       [Ii]*) open_intellij "$PWD/$src" || true ;;
       [Qq]*) exit 0 ;;

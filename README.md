@@ -4,7 +4,7 @@
 ./advent.sh
 ```
 
-It walks you through the day: pick the day (Enter = today) → create your solution file, open it in IntelliJ (if installed) and the puzzle in your browser →
+It walks you through the day: pick the day (Enter = today) → create your solution file, open it in IntelliJ (if installed), view the puzzle in your browser →
 download or paste your input → then press Enter to run your solution as often as you like.
 Steps that are already done are skipped, so once a day is set up it's two Enters to get to running.
 
