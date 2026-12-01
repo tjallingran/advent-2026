@@ -45,7 +45,45 @@ create_file() {
   echo "✓ Created $src"
 }
 
-open_url() { open "$1" 2>/dev/null || echo "Open $1 in your browser."; }
+open_url() {
+  if [[ "$(uname)" == Darwin ]]; then open "$1"
+  elif command -v xdg-open >/dev/null; then xdg-open "$1" >/dev/null 2>&1
+  else echo "Open $1 in your browser."
+  fi
+}
+
+clipboard() {
+  if command -v pbpaste >/dev/null; then pbpaste
+  elif command -v wl-paste >/dev/null; then wl-paste --no-newline
+  elif command -v xclip >/dev/null; then xclip -selection clipboard -o
+  elif command -v xsel >/dev/null; then xsel --clipboard --output
+  else return 1
+  fi
+}
+
+# How to launch IntelliJ here: the `idea` command, a JetBrains Toolbox script, or the macOS app. Empty if none.
+find_intellij() {
+  local c
+  for c in "$(command -v idea || true)" \
+           "$HOME/Library/Application Support/JetBrains/Toolbox/scripts/idea" \
+           "$HOME/.local/share/JetBrains/Toolbox/scripts/idea"; do
+    [[ -n "$c" && -x "$c" ]] && { echo "$c"; return; }
+  done
+  for c in "/Applications/IntelliJ IDEA"*.app "$HOME/Applications/IntelliJ IDEA"*.app; do
+    [[ -d "$c" ]] && { echo "$c"; return; }
+  done
+  return 0
+}
+
+# Opens the project in IntelliJ, plus any files given.
+open_intellij() {
+  local ij; ij=$(find_intellij)
+  [[ -n "$ij" ]] || { echo "✗ Couldn't find IntelliJ IDEA."; return 1; }
+  if [[ "$ij" == *.app ]]; then open -na "$ij" --args "$PWD" "$@"
+  else nohup "$ij" "$PWD" "$@" >/dev/null 2>&1 &
+  fi
+  echo "✓ Opening in IntelliJ"
+}
 
 do_fetch() {
   local s; s=$(session)
@@ -72,8 +110,10 @@ do_fetch() {
 }
 
 do_paste() {
-  if [[ -z "$(pbpaste)" ]]; then echo "✗ Your clipboard is empty — copy the input page first."; return 1; fi
-  pbpaste > "$input"
+  local text
+  text=$(clipboard) || { echo "✗ No clipboard tool found (pbpaste, wl-paste, xclip or xsel) — paste your input into $input yourself."; return 1; }
+  if [[ -z "$text" ]]; then echo "✗ Your clipboard is empty — copy the input page first."; return 1; fi
+  printf '%s\n' "$text" > "$input"
   echo "✓ Saved your clipboard to $input ($(lines "$input") lines)"
 }
 
@@ -123,6 +163,7 @@ step_solution_file() {
   if [[ -e "$src" ]]; then echo "✓ Solution file: $src"; return; fi
   if confirm "Create your solution file $src?"; then
     create_file
+    if [[ -n "$(find_intellij)" ]] && confirm "Open it in IntelliJ?"; then open_intellij "$PWD/$src"; fi
     if confirm "Open the puzzle description in your browser?"; then open_url "$url"; fi
   else
     echo "OK — come back when you want to start day $day."; exit 0
@@ -133,7 +174,7 @@ paste_input() {
   if confirm "Open your input page ($url/input) in the browser?"; then open_url "$url/input"; fi
   local a
   while true; do
-    read -rp "Copy the whole page (⌘A, ⌘C), then press Enter to save it — or type s to skip: " a || { echo; exit 0; }
+    read -rp "Select all on that page and copy it, then press Enter to save it — or type s to skip: " a || { echo; exit 0; }
     [[ "$a" == [Ss]* ]] && { echo "Skipped — press p later to paste it."; return; }
     do_paste && return || true
   done
@@ -173,6 +214,7 @@ run_loop() {
   echo "  Enter  run day $day (again)"
   echo "  o      open the puzzle (part 2 appears there once you've solved part 1)"
   echo "  p      paste your puzzle input from the clipboard"
+  [[ -n "$(find_intellij)" ]] && echo "  i      open day $day in IntelliJ"
   echo "  q      quit"
   local a
   while read -rp "> " a; do
@@ -180,8 +222,9 @@ run_loop() {
       "")    do_run || true ;;
       [Oo]*) open_url "$url" ;;
       [Pp]*) do_paste || true ;;
+      [Ii]*) open_intellij "$PWD/$src" || true ;;
       [Qq]*) exit 0 ;;
-      *)     echo "Press Enter to run, o to open the puzzle, p to paste your input, or q to quit." ;;
+      *)     echo "Press Enter to run, or one of the letters above." ;;
     esac
   done
   echo
