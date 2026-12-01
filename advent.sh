@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Advent of Code 2026 helper.
-#   ./advent.sh new [day]     scaffold src/main/kotlin/dayNN/DayNN.kt, fetch the input, open the puzzle
-#   ./advent.sh paste [day]   save the clipboard as inputs/dayNN.txt
-#   ./advent.sh input [day]   (re)download inputs/dayNN.txt
-#   ./advent.sh run [day]     run that day's main()
+#   ./advent.sh create [day]   scaffold src/main/kotlin/dayNN/DayNN.kt, fetch the input, open the puzzle
+#   ./advent.sh fetch [day]    (re)download inputs/dayNN.txt
+#   ./advent.sh paste [day]    save the clipboard as inputs/dayNN.txt
+#   ./advent.sh run [day]      run that day's main()
 #   [day] defaults to today's puzzle (they unlock at midnight US Eastern).
 #
 # Fetching inputs needs your session cookie: put it in .aoc-session (gitignored) or $AOC_SESSION.
@@ -46,7 +46,7 @@ fetch_input() {
 }
 
 case "$cmd" in
-  new)
+  create)
     src="src/main/kotlin/day$dd/Day$dd.kt"
     if [[ -e "$src" ]]; then echo "$src already exists"; else
       mkdir -p "$(dirname "$src")"
@@ -60,9 +60,9 @@ case "$cmd" in
     pbpaste > "inputs/day$dd.txt"
     echo "Saved clipboard to inputs/day$dd.txt ($(wc -l < "inputs/day$dd.txt" | tr -d ' ') lines)"
     ;;
-  input) fetch_input ;;
+  fetch) fetch_input ;;
   run)
-    [[ -e "src/main/kotlin/day$dd/Day$dd.kt" ]] || { echo "Day $day doesn't exist yet — run ./advent.sh new $day"; exit 1; }
+    [[ -e "src/main/kotlin/day$dd/Day$dd.kt" ]] || { echo "Day $day doesn't exist yet — run ./advent.sh create $day"; exit 1; }
     exec ./gradlew -q run -Pday="$day" ;;
   *)     echo "Unknown command: $cmd"; exit 1 ;;
 esac

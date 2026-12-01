@@ -1,7 +1,7 @@
 # Advent of Code 2026 — Kotlin
 
 ```bash
-./advent.sh new       # creates today's src/main/kotlin/dayNN/DayNN.kt, gets the input, opens the puzzle
+./advent.sh create    # creates today's src/main/kotlin/dayNN/DayNN.kt, gets the input, opens the puzzle
 ./advent.sh paste     # no session cookie? copy the input page, then this saves the clipboard as the input
 ./advent.sh run       # runs today's solution
 ./advent.sh run 3     # every command also takes an explicit day
