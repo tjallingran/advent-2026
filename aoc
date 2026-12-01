@@ -18,7 +18,14 @@ fetch_input() {
   local out="inputs/day$dd.txt" session="${AOC_SESSION:-}"
   [[ -z "$session" && -f .aoc-session ]] && session=$(tr -d '[:space:]' < .aoc-session)
   if [[ -z "$session" ]]; then
-    echo "No session cookie (.aoc-session or \$AOC_SESSION) — paste your input into $out manually."
+    if [[ -s "$out" ]]; then
+      echo "No session cookie, but $out already has your input ($(wc -l < "$out" | tr -d ' ') lines) — left it alone."
+    elif [[ -e "$out" ]]; then
+      echo "No session cookie — $out exists but is still empty, paste your input there."
+    else
+      touch "$out"
+      echo "No session cookie (.aoc-session or \$AOC_SESSION) — created empty $out, paste your input there."
+    fi
     return 0
   fi
   local tmp; tmp=$(mktemp)
