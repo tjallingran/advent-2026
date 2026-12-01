@@ -1,11 +1,14 @@
 # Advent of Code 2026 — Kotlin
 
 ```bash
-./advent.sh create    # creates today's src/main/kotlin/dayNN/DayNN.kt, gets the input, opens the puzzle
-./advent.sh paste     # no session cookie? copy the input page, then this saves the clipboard as the input
-./advent.sh run       # runs today's solution
-./advent.sh run 3     # every command also takes an explicit day
+./advent.sh
 ```
+
+It walks you through the day: pick the day (Enter = today) → create your solution file and open the puzzle →
+download or paste your input → then press Enter to run your solution as often as you like.
+Steps that are already done are skipped, so once a day is set up it's two Enters to get to running.
+
+The steps also work as one-off commands, with an optional day: `./advent.sh run 3`, `./advent.sh create`, `fetch`, `paste`.
 
 - Each day is its own package with its own `main()`, so in IntelliJ you can also click the ▶ next to `main`.
 - Helpers live in `src/main/kotlin/util/Utils.kt`: `ints()`, `blocks()`, `Point`, `Grid`, …
