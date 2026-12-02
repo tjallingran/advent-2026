@@ -24,7 +24,8 @@ fi
 ok()     { echo "${GREEN}✓${RESET} $*"; }
 fail()   { echo "${RED}✗${RESET} $*"; }
 hint()   { echo "${DIM}$*${RESET}"; }
-option() { printf '  %s%-7s%s  %s\n' "$CYAN$BOLD" "[$1]" "$RESET" "$2"; }
+# option KEY "description" — one menu line; OPTION_WIDTH pads the keys so descriptions line up.
+option() { printf "  %s%-${OPTION_WIDTH:-7}s%s  %s\n" "$CYAN$BOLD" "[$1]" "$RESET" "$2"; }
 # ask VAR "Question" "[choices]" — read an answer, showing the question in bold. Exits on Ctrl-D.
 ask() {
   local prompt="${BOLD}$2${RESET}"; [[ -n "${3:-}" ]] && prompt+=" ${DIM}$3${RESET}"
@@ -184,7 +185,6 @@ step_solution_file() {
   if [[ -e "$src" ]]; then ok "Solution file: $src"; return; fi
   if confirm "Create your solution file $src?"; then
     create_file
-    if [[ -n "$(find_intellij)" ]] && confirm "Open it in IntelliJ?"; then open_intellij "$PWD/$src"; fi
     if confirm "View the puzzle in your browser?"; then open_url "$url"; fi
   else
     hint "OK — come back when you want to start day $day."; exit 0
@@ -230,23 +230,28 @@ step_input() {
 }
 
 run_loop() {
+  local OPTION_WIDTH=3 has_intellij="" key
+  [[ -n "$(find_intellij)" ]] && has_intellij=1
   echo
-  echo "${BOLD}Ready! What would you like to do?${RESET}"
-  option Enter "run your solution"
-  option v     "view the puzzle in your web browser"
-  option p     "paste your puzzle input from the clipboard"
-  [[ -n "$(find_intellij)" ]] && option i "open your solution in IntelliJ"
-  option q     "quit"
-  local a
+  echo "${BOLD}Ready! What would you like to do?${RESET} ${DIM}(just press the key)${RESET}"
+  option r "run your solution"
+  [[ -n "$has_intellij" ]] && option o "open your solution in IntelliJ"
+  option v "view the puzzle in your web browser"
+  option p "paste your puzzle input from the clipboard"
+  option q "quit"
   while true; do
-    ask a ">" ""
-    case "$a" in
-      "")    do_run || true ;;
-      [Vv]*) open_url "$url" ;;
-      [Pp]*) do_paste || true ;;
-      [Ii]*) open_intellij "$PWD/$src" || true ;;
-      [Qq]*) exit 0 ;;
-      *)     hint "Press Enter to run, or one of the letters above." ;;
+    printf '%s ' "${BOLD}>${RESET}"
+    IFS= read -rsn1 key || { echo; exit 0; }   # a single keypress, no Enter needed
+    [[ -z "$key" ]] && { echo; continue; }      # Enter on its own: just a fresh prompt
+    echo "$key"
+    case "$key" in
+      [Rr]) do_run || true ;;
+      [Oo]) if [[ -n "$has_intellij" ]]; then open_intellij "$PWD/$src" || true
+            else hint "IntelliJ isn't installed (or couldn't be found)."; fi ;;
+      [Vv]) open_url "$url" ;;
+      [Pp]) do_paste || true ;;
+      [Qq]) exit 0 ;;
+      *)    hint "Press one of the keys above." ;;
     esac
   done
 }
