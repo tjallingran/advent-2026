@@ -49,7 +49,8 @@ set_day() {
   url="https://adventofcode.com/$YEAR/day/$day"
 }
 
-lines() { wc -l < "$1" | tr -d ' '; }
+# "1 line" / "2011 lines" (also counts a last line without a trailing newline)
+lines() { local n; n=$(awk 'END { print NR }' "$1"); [[ "$n" == 1 ]] && echo "1 line" || echo "$n lines"; }
 
 session() {
   local s="${AOC_SESSION:-}"
@@ -109,7 +110,7 @@ do_fetch() {
   local s; s=$(session)
   if [[ -z "$s" ]]; then
     if [[ -s "$input" ]]; then
-      echo "No session cookie, but $input already has the puzzle input ($(lines "$input") lines) — left it alone."
+      echo "No session cookie, but $input already has the puzzle input ($(lines "$input")) — left it alone."
     elif [[ -e "$input" ]]; then
       echo "No session cookie — $input exists but is still empty, paste the puzzle input there."
     else
@@ -123,7 +124,7 @@ do_fetch() {
     -A "${AOC_USER_AGENT:-personal advent-of-code input fetcher (curl)}" \
     -b "session=$s" "$url/input")
   if [[ "$status" == 200 ]]; then
-    mv "$tmp" "$input"; ok "Saved $input ($(lines "$input") lines)"
+    mv "$tmp" "$input"; ok "Saved $input ($(lines "$input"))"
   else
     fail "Could not download the input (HTTP $status): $(head -c 200 "$tmp")"; rm -f "$tmp"; return 1
   fi
@@ -134,7 +135,7 @@ do_paste() {
   text=$(clipboard) || { fail "No clipboard tool found (pbpaste, wl-paste, xclip or xsel) — paste the puzzle input into $input yourself."; return 1; }
   if [[ -z "$text" ]]; then fail "Your clipboard is empty — copy the input page first."; return 1; fi
   printf '%s\n' "$text" > "$input"
-  ok "Saved your clipboard to $input ($(lines "$input") lines)"
+  ok "Saved your clipboard to $input ($(lines "$input"))"
 }
 
 do_run() {
@@ -187,7 +188,6 @@ step_solution_file() {
   if [[ -e "$src" ]]; then ok "Solution file: $src"; return; fi
   if confirm "Create your solution file $src?"; then
     create_file
-    if confirm "View the puzzle in your browser?"; then open_url "$url"; fi
   else
     hint "OK — come back when you want to start day $day."; exit 0
   fi
@@ -210,7 +210,7 @@ fetch_input() {
 }
 
 step_input() {
-  if [[ -s "$input" ]]; then ok "Puzzle input: $input ($(lines "$input") lines)"; return; fi
+  if [[ -s "$input" ]]; then ok "Puzzle input: $input ($(lines "$input"))"; return; fi
 
   local has_session=""; [[ -n "$(session)" ]] && has_session=1
   echo
