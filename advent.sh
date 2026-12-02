@@ -109,12 +109,12 @@ do_fetch() {
   local s; s=$(session)
   if [[ -z "$s" ]]; then
     if [[ -s "$input" ]]; then
-      echo "No session cookie, but $input already has your input ($(lines "$input") lines) — left it alone."
+      echo "No session cookie, but $input already has the puzzle input ($(lines "$input") lines) — left it alone."
     elif [[ -e "$input" ]]; then
-      echo "No session cookie — $input exists but is still empty, paste your input there."
+      echo "No session cookie — $input exists but is still empty, paste the puzzle input there."
     else
       touch "$input"
-      echo "No session cookie (.aoc-session or \$AOC_SESSION) — created empty $input, paste your input there."
+      echo "No session cookie (.aoc-session or \$AOC_SESSION) — created empty $input, paste the puzzle input there."
     fi
     return 0
   fi
@@ -131,7 +131,7 @@ do_fetch() {
 
 do_paste() {
   local text
-  text=$(clipboard) || { fail "No clipboard tool found (pbpaste, wl-paste, xclip or xsel) — paste your input into $input yourself."; return 1; }
+  text=$(clipboard) || { fail "No clipboard tool found (pbpaste, wl-paste, xclip or xsel) — paste the puzzle input into $input yourself."; return 1; }
   if [[ -z "$text" ]]; then fail "Your clipboard is empty — copy the input page first."; return 1; fi
   printf '%s\n' "$text" > "$input"
   ok "Saved your clipboard to $input ($(lines "$input") lines)"
@@ -194,13 +194,19 @@ step_solution_file() {
 }
 
 paste_input() {
-  if confirm "Open your input page ($url/input) in the browser?"; then open_url "$url/input"; fi
+  if confirm "Open the puzzle input page ($url/input) in your browser?"; then open_url "$url/input"; fi
   local a
   while true; do
     ask a "Select all on that page and copy it, then press Enter to save it" "(or s to skip)"
-    [[ "$a" == [Ss]* ]] && { hint "Skipped — press p later to paste it."; return; }
+    [[ "$a" == [Ss]* ]] && { hint "Skipped — press f later to fetch it."; return; }
     do_paste && return || true
   done
+}
+
+# Gets the puzzle input on request: download it when there's a session cookie, otherwise paste it.
+fetch_input() {
+  if [[ -n "$(session)" ]]; then do_fetch && return; hint "Let's paste it instead."; fi
+  paste_input
 }
 
 step_input() {
@@ -208,7 +214,7 @@ step_input() {
 
   local has_session=""; [[ -n "$(session)" ]] && has_session=1
   echo
-  echo "${BOLD}How do you want to get your puzzle input?${RESET}"
+  echo "${BOLD}How do you want to get the puzzle input?${RESET}"
   if [[ -n "$has_session" ]]; then
     option Enter "download it (uses your session cookie)"
     option p     "paste it from the website yourself"
@@ -225,7 +231,7 @@ step_input() {
       "")    if [[ -n "$has_session" ]]; then do_fetch && return; hint "Let's paste it instead."; fi
              paste_input; return ;;
       [Pp]*) paste_input; return ;;
-      [Ss]*) hint "Skipped — press p later to paste it."; return ;;
+      [Ss]*) hint "Skipped — press f later to fetch it."; return ;;
       *)     hint "Press Enter, p or s." ;;
     esac
   done
@@ -239,7 +245,7 @@ run_loop() {
   choice "run your solution"
   [[ -n "$has_intellij" ]] && choice "open your solution in IntelliJ"
   choice "view the puzzle in your web browser"
-  choice "paste your puzzle input from the clipboard"
+  choice "fetch the puzzle input"
   choice "quit"
   while true; do
     printf '%s ' "${BOLD}>${RESET}"
@@ -251,7 +257,7 @@ run_loop() {
       [Oo]) if [[ -n "$has_intellij" ]]; then open_intellij "$PWD/$src" || true
             else hint "IntelliJ isn't installed (or couldn't be found)."; fi ;;
       [Vv]) open_url "$url" ;;
-      [Pp]) do_paste || true ;;
+      [Ff]) fetch_input ;;
       [Qq]) exit 0 ;;
       *)    hint "Press one of the keys above." ;;
     esac

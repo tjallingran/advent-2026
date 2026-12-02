@@ -8,9 +8,9 @@ import kotlin.time.measureTimedValue
 /** Lines of `inputs/dayNN.txt` (trailing newline stripped). Fetch it with `./advent.sh fetch N`. */
 fun readInput(day: Int): List<String> {
     val path = Path("inputs/day%02d.txt".format(day))
-    check(path.exists()) { "Missing $path — run `./advent.sh fetch $day` or paste your input there." }
+    check(path.exists()) { "Missing $path — run `./advent.sh fetch $day` or paste the puzzle input there." }
     val text = path.readText().trimEnd('\n')
-    check(text.isNotBlank()) { "$path is empty — paste your puzzle input into it." }
+    check(text.isNotBlank()) { "$path is empty — paste the puzzle input into it." }
     return text.lines()
 }
 
