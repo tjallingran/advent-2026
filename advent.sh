@@ -26,6 +26,8 @@ fail()   { echo "${RED}✗${RESET} $*"; }
 hint()   { echo "${DIM}$*${RESET}"; }
 # option KEY "description" — one menu line; OPTION_WIDTH pads the keys so descriptions line up.
 option() { printf "  %s%-${OPTION_WIDTH:-7}s%s  %s\n" "$CYAN$BOLD" "[$1]" "$RESET" "$2"; }
+# choice "run your solution" — a one-key menu line, with the key (first letter) inline: [r]un your solution
+choice() { printf '  %s[%s]%s%s\n' "$CYAN$BOLD" "${1:0:1}" "$RESET" "${1:1}"; }
 # ask VAR "Question" "[choices]" — read an answer, showing the question in bold. Exits on Ctrl-D.
 ask() {
   local prompt="${BOLD}$2${RESET}"; [[ -n "${3:-}" ]] && prompt+=" ${DIM}$3${RESET}"
@@ -230,15 +232,15 @@ step_input() {
 }
 
 run_loop() {
-  local OPTION_WIDTH=3 has_intellij="" key
+  local has_intellij="" key
   [[ -n "$(find_intellij)" ]] && has_intellij=1
   echo
   echo "${BOLD}Ready! What would you like to do?${RESET}"
-  option r "run your solution"
-  [[ -n "$has_intellij" ]] && option o "open your solution in IntelliJ"
-  option v "view the puzzle in your web browser"
-  option p "paste your puzzle input from the clipboard"
-  option q "quit"
+  choice "run your solution"
+  [[ -n "$has_intellij" ]] && choice "open your solution in IntelliJ"
+  choice "view the puzzle in your web browser"
+  choice "paste your puzzle input from the clipboard"
+  choice "quit"
   while true; do
     printf '%s ' "${BOLD}>${RESET}"
     IFS= read -rsn1 key || { echo; exit 0; }   # a single keypress, no Enter needed

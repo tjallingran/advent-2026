@@ -5,7 +5,7 @@
 ```
 
 It walks you through the day: pick the day (Enter = today) → create your solution file and view the puzzle in your browser →
-download or paste your input → then a one-key menu: [r] run, [o] open in IntelliJ, [v] view the puzzle, [p] paste input.
+download or paste your input → then a one-key menu: [r]un, [o]pen in IntelliJ, [v]iew the puzzle, [p]aste input.
 Steps that are already done are skipped, so once a day is set up it's Enter, then r to run.
 
 The steps also work as one-off commands, with an optional day: `./advent.sh run 3`, `./advent.sh create`, `fetch`, `paste`.
