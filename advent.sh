@@ -233,7 +233,7 @@ run_loop() {
   local OPTION_WIDTH=3 has_intellij="" key
   [[ -n "$(find_intellij)" ]] && has_intellij=1
   echo
-  echo "${BOLD}Ready! What would you like to do?${RESET} ${DIM}(just press the key)${RESET}"
+  echo "${BOLD}Ready! What would you like to do?${RESET}"
   option r "run your solution"
   [[ -n "$has_intellij" ]] && option o "open your solution in IntelliJ"
   option v "view the puzzle in your web browser"
