@@ -49,8 +49,8 @@ set_day() {
   url="https://adventofcode.com/$YEAR/day/$day"
 }
 
-# "1 line" / "2011 lines" (also counts a last line without a trailing newline)
-lines() { local n; n=$(awk 'END { print NR }' "$1"); [[ "$n" == 1 ]] && echo "1 line" || echo "$n lines"; }
+# "1 line" / "2012 lines": the number of lines readInput() gives you (trailing blank lines don't count)
+lines() { local n; n=$(awk 'length { last = NR } END { print last + 0 }' "$1"); [[ "$n" == 1 ]] && echo "1 line" || echo "$n lines"; }
 
 session() {
   local s="${AOC_SESSION:-}"
